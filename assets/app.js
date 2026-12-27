@@ -272,8 +272,8 @@
   };
   function centerLightbox() {
     if (!dialog.open) return;
-    const detail = viewer.dataset.closeup === 'true';
-    const [x, y] = detail ? [0.5, 0.5] : centers[shots[index].dataset.image];
+    const detail = shotOrigin !== 'installer' && viewer.dataset.closeup === 'true';
+    const [x, y] = detail ? [0.5, 0.5] : centers[shots[lightIndex].dataset.image];
     if (lightImage.naturalWidth) {
       const pixels = lightImage.naturalWidth / (window.devicePixelRatio || 1);
       const preferred = window.innerWidth < 900 && detail ? 980 : 2000;
@@ -304,21 +304,20 @@
       buttons[j].setAttribute('aria-pressed', String(j === index));
     }
   }
-  let shotOrigin;
-  let galleryIndex, galleryChoice;
+  // A native dialog can restore focus before the close event runs. The
+  // installer preview owns its position and leaves the gallery untouched.
+  let shotOrigin,
+    lightIndex = 0;
   function showImage(i, origin) {
-    if (!dialog.open) {
-      shotOrigin = origin;
-      galleryIndex = index;
-      galleryChoice = viewer.dataset.closeup;
-      if (origin === 'installer') viewer.dataset.closeup = 'false';
-    }
-    scene(i);
-    const img = $('img', shots[index]);
-    const target = $('img', dialog);
-    target.src = img.src;
-    target.alt = img.alt;
-    $('strong', dialog).textContent = buttons[index].dataset.title;
+    if (!dialog.open) shotOrigin = origin;
+    lightIndex = (i + shots.length) % shots.length;
+    const standalone = shotOrigin === 'installer';
+    if (!standalone) scene(lightIndex);
+    const shot = shots[lightIndex];
+    const img = $('img', shot);
+    lightImage.src = standalone ? shot.href : img.src;
+    lightImage.alt = img.alt;
+    $('strong', dialog).textContent = buttons[lightIndex].dataset.title;
     if (!dialog.open) {
       dialog.showModal();
       setActual(window.innerWidth < 900);
@@ -334,8 +333,8 @@
       }
     });
   $('[data-open-shot]').addEventListener('click', () => showImage(index, 'control'));
-  $('[data-next]').addEventListener('click', () => showImage(index + 1));
-  $('[data-prev]').addEventListener('click', () => showImage(index - 1));
+  $('[data-next]').addEventListener('click', () => showImage(lightIndex + 1));
+  $('[data-prev]').addEventListener('click', () => showImage(lightIndex - 1));
   $('[data-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) dialog.close();
@@ -343,7 +342,7 @@
   dialog.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
-      showImage(index + (e.key === 'ArrowLeft' ? -1 : 1));
+      showImage(lightIndex + (e.key === 'ArrowLeft' ? -1 : 1));
     }
   });
   const installer = $('.skill-screen');
@@ -363,10 +362,7 @@
     );
   });
   dialog.addEventListener('close', () => {
-    if (shotOrigin === 'installer') {
-      viewer.dataset.closeup = galleryChoice;
-      scene(galleryIndex);
-    }
+    if (dialog.open) return;
     const target =
       shotOrigin === 'installer' ? installer : shotOrigin === 'image' ? shots[index] : $('[data-open-shot]');
     target.focus({ preventScroll: true });
