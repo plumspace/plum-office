@@ -1,0 +1,85 @@
+{
+  "format": "plum-office-archive",
+  "version": 1,
+  "rooms": [],
+  "workflows": [
+    {
+      "name": "Meeting notes to follow-up email",
+      "steps": [
+        {
+          "team": "office",
+          "skill": "회의록 정리",
+          "model": "luna",
+          "effort": "low",
+          "needs": []
+        },
+        {
+          "team": "office",
+          "skill": "메일·공지",
+          "model": "sol",
+          "effort": "medium",
+          "needs": [0]
+        }
+      ]
+    },
+    {
+      "name": "Decision memo with a second opinion",
+      "steps": [
+        {
+          "team": "research",
+          "skill": "근거 대조",
+          "model": "sol",
+          "effort": "medium",
+          "needs": []
+        },
+        {
+          "team": "expert",
+          "skill": "반론 검토",
+          "model": "terra",
+          "effort": "medium",
+          "needs": []
+        },
+        {
+          "team": "expert",
+          "skill": "의사결정",
+          "model": "sol",
+          "effort": "high",
+          "needs": [0, 1]
+        }
+      ]
+    },
+    {
+      "name": "Event landing page",
+      "steps": [
+        {
+          "team": "design",
+          "skill": "화면 설계",
+          "model": "terra",
+          "effort": "medium",
+          "needs": []
+        },
+        {
+          "team": "marketing",
+          "skill": "첫 화면 카피",
+          "model": "sol",
+          "effort": "medium",
+          "needs": []
+        },
+        {
+          "team": "seo",
+          "skill": "제목·검색 설명",
+          "model": "luna",
+          "effort": "low",
+          "needs": []
+        },
+        {
+          "team": "product",
+          "skill": "웹 구현",
+          "model": "sol",
+          "effort": "high",
+          "needs": [0, 1, 2]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "format": "plum-office-archive",
+  "version": 1,
+  "rooms": [],
+  "workflows": [
+    {
+      "name": "회의 메모에서 후속 메일까지",
+      "steps": [
+        {
+          "team": "office",
+          "skill": "회의록 정리",
+          "model": "luna",
+          "effort": "low",
+          "needs": []
+        },
+        {
+          "team": "office",
+          "skill": "메일·공지",
+          "model": "sol",
+          "effort": "medium",
+          "needs": [0]
+        }
+      ]
+    },
+    {
+      "name": "자료와 반론을 반영한 의사결정 메모",
+      "steps": [
+        {
+          "team": "research",
+          "skill": "근거 대조",
+          "model": "sol",
+          "effort": "medium",
+          "needs": []
+        },
+        {
+          "team": "expert",
+          "skill": "반론 검토",
+          "model": "terra",
+          "effort": "medium",
+          "needs": []
+        },
+        {
+          "team": "expert",
+          "skill": "의사결정",
+          "model": "sol",
+          "effort": "high",
+          "needs": [0, 1]
+        }
+      ]
+    },
+    {
+      "name": "행사 안내 페이지",
+      "steps": [
+        {
+          "team": "design",
+          "skill": "화면 설계",
+          "model": "terra",
+          "effort": "medium",
+          "needs": []
+        },
+        {
+          "team": "marketing",
+          "skill": "첫 화면 카피",
+          "model": "sol",
+          "effort": "medium",
+          "needs": []
+        },
+        {
+          "team": "seo",
+          "skill": "제목·검색 설명",
+          "model": "luna",
+          "effort": "low",
+          "needs": []
+        },
+        {
+          "team": "product",
+          "skill": "웹 구현",
+          "model": "sol",
+          "effort": "high",
+          "needs": [0, 1, 2]
+        }
+      ]
+    }
+  ]
+}

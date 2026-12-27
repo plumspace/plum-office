@@ -1,0 +1,260 @@
+{
+  "version": "1.0.0-rc.1",
+  "date": "2026-12-27",
+  "language": "ko",
+  "provider": "Codex CLI",
+  "reference": {
+    "date": "2026-12-27",
+    "units": "per 1,000,000 tokens in order: uncached input / cache read / output. Standard text, API USD or credits.",
+    "sources": {
+      "credits": "https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business",
+      "api": "https://developers.openai.com/api/docs/pricing?context-length=short",
+      "sol": "https://developers.openai.com/api/docs/models/gpt-6.1-sol"
+    },
+    "rates": {
+      "gpt-6-luna": {
+        "api": [0.1, 0.01, 0.5],
+        "credits": [2.5, 0.25, 12.5]
+      },
+      "gpt-6.1-sol": {
+        "api": [2, 0.1, 10],
+        "credits": [50, 2.5, 250]
+      },
+      "gpt-6.1-terra": {
+        "api": [1, 0.05, 5],
+        "credits": [25, 1.25, 125]
+      }
+    }
+  },
+  "pairs": [
+    {
+      "name": "notice",
+      "request": "사무팀 메일·공지 한 단계로 한국어 휴관 공지를 작성해 줘. 단풍책방은 3월 4일 하루 휴관하고 3월 5일 오전 10시에 다시 열어. 제목 한 줄과 본문 두 문장만 써 줘. 제공한 내용만 사용해.",
+      "a": {
+        "calls": [
+          {
+            "team": "ceo",
+            "model": "gpt-6.1-sol",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 19085,
+              "cached_input_tokens": 7680,
+              "output_tokens": 230,
+              "reasoning_output_tokens": 0
+            }
+          },
+          {
+            "team": "office",
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 14438,
+              "cached_input_tokens": 0,
+              "output_tokens": 43,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "characters": 54
+      },
+      "b": {
+        "calls": [
+          {
+            "team": "office",
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 14333,
+              "cached_input_tokens": 0,
+              "output_tokens": 51,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "characters": 65
+      }
+    },
+    {
+      "name": "decision",
+      "request": "리서치팀 근거 대조와 전문가팀 의사결정의 두 단계로 처리해 줘. 동아리 행사장 A는 40석에 18만원, B는 60석에 24만원이야. 참가자는 45명이고 예산은 25만원이야. 자료를 검토한 뒤 조건을 만족하는 장소를 한 곳만 고르고 선택 근거와 남는 예산을 한국어 세 문장 이내로 써 줘.",
+      "a": {
+        "calls": [
+          {
+            "team": "ceo",
+            "model": "gpt-6.1-sol",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 19142,
+              "cached_input_tokens": 0,
+              "output_tokens": 405,
+              "reasoning_output_tokens": 0
+            }
+          },
+          {
+            "team": "research",
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 14483,
+              "cached_input_tokens": 0,
+              "output_tokens": 168,
+              "reasoning_output_tokens": 0
+            }
+          },
+          {
+            "team": "expert",
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 14688,
+              "cached_input_tokens": 0,
+              "output_tokens": 72,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "characters": 114
+      },
+      "b": {
+        "calls": [
+          {
+            "team": "research",
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 14376,
+              "cached_input_tokens": 0,
+              "output_tokens": 66,
+              "reasoning_output_tokens": 0
+            }
+          },
+          {
+            "team": "expert",
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 14463,
+              "cached_input_tokens": 0,
+              "output_tokens": 51,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "characters": 73
+      }
+    },
+    {
+      "name": "event",
+      "request": "한밤책방 낭독회의 한국어 행사 안내 웹페이지를 만들어 줘. 4월 12일 오후 7시, 2층 낭독실, 선착순 20명, 매장 카운터에서 무료 신청. 디자인팀 화면 설계, 마케팅팀 첫 화면 카피, SEO팀 제목·검색 설명이 독립적으로 작업한 뒤 제품개발팀 웹 구현이 세 결과를 받아 한 파일로 완성해 줘. 흰 바탕에 남색 포인트를 쓰고 제목, 설명 메타 태그, 날짜와 신청 방법을 포함해. 외부 리소스나 스크립트 없이 1800자 이내의 간결한 HTML로 만들어 줘.",
+      "a": {
+        "calls": [
+          {
+            "team": "ceo",
+            "model": "gpt-6.1-sol",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 19189,
+              "cached_input_tokens": 0,
+              "output_tokens": 978,
+              "reasoning_output_tokens": 0
+            }
+          },
+          {
+            "team": "design",
+            "model": "gpt-6.1-sol",
+            "effort": "medium",
+            "usage": {
+              "input_tokens": 18390,
+              "cached_input_tokens": 0,
+              "output_tokens": 529,
+              "reasoning_output_tokens": 78
+            }
+          },
+          {
+            "team": "marketing",
+            "model": "gpt-6.1-sol",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 18399,
+              "cached_input_tokens": 0,
+              "output_tokens": 219,
+              "reasoning_output_tokens": 126
+            }
+          },
+          {
+            "team": "seo",
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 14568,
+              "cached_input_tokens": 0,
+              "output_tokens": 119,
+              "reasoning_output_tokens": 0
+            }
+          },
+          {
+            "team": "product",
+            "model": "gpt-6.1-terra",
+            "effort": "medium",
+            "usage": {
+              "input_tokens": 19243,
+              "cached_input_tokens": 0,
+              "output_tokens": 581,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "characters": 1387
+      },
+      "b": {
+        "calls": [
+          {
+            "team": "design",
+            "model": "gpt-6.1-sol",
+            "effort": "medium",
+            "usage": {
+              "input_tokens": 18226,
+              "cached_input_tokens": 0,
+              "output_tokens": 581,
+              "reasoning_output_tokens": 225
+            }
+          },
+          {
+            "team": "marketing",
+            "model": "gpt-6.1-sol",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 18231,
+              "cached_input_tokens": 0,
+              "output_tokens": 222,
+              "reasoning_output_tokens": 0
+            }
+          },
+          {
+            "team": "seo",
+            "model": "gpt-6-luna",
+            "effort": "low",
+            "usage": {
+              "input_tokens": 14428,
+              "cached_input_tokens": 0,
+              "output_tokens": 147,
+              "reasoning_output_tokens": 0
+            }
+          },
+          {
+            "team": "product",
+            "model": "gpt-6.1-terra",
+            "effort": "medium",
+            "usage": {
+              "input_tokens": 19021,
+              "cached_input_tokens": 16512,
+              "output_tokens": 738,
+              "reasoning_output_tokens": 0
+            }
+          }
+        ],
+        "characters": 1829
+      }
+    }
+  ]
+}
