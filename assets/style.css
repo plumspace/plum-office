@@ -1192,20 +1192,6 @@ details[open] > summary {
   flex: 1;
   min-width: 0;
 }
-.mac-advice {
-  display: flex;
-  gap: 9px;
-  align-items: baseline;
-  margin: 15px 0 0;
-  line-height: 1.62;
-  color: var(--soft);
-  font-size: 14px;
-}
-.mac-advice svg {
-  align-self: start;
-  margin-top: 3px;
-  color: var(--amber);
-}
 .asset-icon {
   flex-shrink: 0;
   width: 45px;
@@ -1398,7 +1384,6 @@ footer a {
   .platforms .asset > p {
     font-size: 14px;
   }
-  .mac-advice,
   .start-guide .getting-started > p,
   .start-guide p.pack-note {
     font-size: 13.5px;
