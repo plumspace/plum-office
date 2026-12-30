@@ -6,6 +6,8 @@
 
 - We withdrew the macOS desktop build after a reported crash on startup. The [unsigned Windows x64 ZIP and source ZIP](https://plumspace.github.io/plum-office/en/#download) are unchanged.
 - Mac 앱에서 시작 직후 종료되는 문제가 보고돼 배포를 중단했습니다. [Windows x64 시험판과 소스 ZIP](https://plumspace.github.io/plum-office/#download)은 이전과 동일합니다.
+- Found the cause of that crash. The SDK-free cross build described `NSObject` without its `isa` pointer, so storing the main window overwrote the object header. Mac sources now declare it, the ZIP check rejects such a layout and the self-test creates the window. The Mac app remains withdrawn until a new build is reviewed.
+- 이 문제의 원인을 찾았습니다. Apple SDK 없이 빌드할 때 쓰는 `NSObject` 선언에 `isa` 포인터가 빠져 창 정보가 객체 머리 부분을 덮어썼습니다. Mac 소스에서 선언을 바로잡고, ZIP 검사와 자체 시험이 이 문제를 잡도록 했습니다. 새 빌드를 검토하기 전까지 Mac 앱은 계속 내려 둡니다.
 - The original RC4 source ZIP and tag are unchanged. The browser app supports manual handoff. Automatic execution requires a desktop build and a compatible client.
 - The English and Korean guides link to [the website](https://plumspace.github.io/plum-office/en/) and [the 27-second tour](https://plumspace.github.io/plum-office/tour/en/), with selectable scenes and text descriptions.
 

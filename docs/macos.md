@@ -40,6 +40,6 @@ python3 -I -X utf8 scripts/verify-macos.py dist/Plum-Office-mac-universal.zip
 (cd dist && shasum -a 256 -c Plum-Office-mac-universal.zip.sha256)
 ```
 
-`--smoke`는 Mac에서만 동작합니다. 빌드한 앱을 `--plum-self-test`로 실행해 창을 띄우지 않고 WebKit 화면 초기화와 PlumBridge 응답을 확인합니다. Windows 교차 빌드와 ZIP 정적 검사만으로는 실제 Mac에서의 첫 실행, Gatekeeper 동작, 서비스 로그인과 응답을 확인할 수 없습니다. 이 검사는 실제 앱 창을 여는 과정을 건너뛰므로 실행 직후의 충돌을 감지하지 못할 수 있습니다.
+`--smoke`는 Mac에서만 동작합니다. 빌드한 앱을 `--plum-self-test`로 실행해 창을 띄우지 않고 WebKit 화면 초기화와 PlumBridge 응답을 확인합니다. Windows 교차 빌드와 ZIP 정적 검사만으로는 실제 Mac에서의 첫 실행, Gatekeeper 동작, 서비스 로그인과 응답을 확인할 수 없습니다. 메뉴와 창은 만들지만 화면에 띄우지는 않습니다. 배포 전에는 앱을 직접 열어 창이 나타나는지도 확인하세요.
 
-`--smoke` runs only on macOS. It starts the newly built app with `--plum-self-test` to check WebKit startup and the PlumBridge response offscreen. Windows cross-compilation and static ZIP checks leave first launch, Gatekeeper behavior and live CLI sign-in and replies unverified. This check skips normal window creation and can miss a startup crash.
+`--smoke` runs only on macOS. It starts the newly built app with `--plum-self-test` to check WebKit startup and the PlumBridge response offscreen. Windows cross-compilation and static ZIP checks leave first launch, Gatekeeper behavior and live CLI sign-in and replies unverified. The test builds the menus and window without showing them. Open the app yourself before release and confirm that its window appears.

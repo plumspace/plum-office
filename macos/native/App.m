@@ -217,19 +217,19 @@ static NSMenu *section(NSMenu *bar,NSString *name) {
     web=[[WKWebView alloc] initWithFrame:frame configuration:cfg];
     web.navigationDelegate=self;
     web.UIDelegate=self;
-    if (testing) {
-        [self performSelector:@selector(timedOut:) withObject:nil afterDelay:25];
-    } else {
-        [self menus];
-        window=[[NSWindow alloc] initWithContentRect:frame styleMask:
-         NSWindowStyleMaskTitled|NSWindowStyleMaskResizable|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable
-         backing:NSBackingStoreBuffered defer:NO];
-        window.title=@"Plum Office";
-        window.delegate=self;
-        window.releasedWhenClosed=NO;
-        window.contentMinSize=NSMakeSize(780,540);
-        window.contentView=web;
-        [window center];
+    // The self-test builds the same menus and window but never shows them.
+    if (testing) [self performSelector:@selector(timedOut:) withObject:nil afterDelay:25];
+    [self menus];
+    window=[[NSWindow alloc] initWithContentRect:frame styleMask:
+     NSWindowStyleMaskTitled|NSWindowStyleMaskResizable|NSWindowStyleMaskClosable|NSWindowStyleMaskMiniaturizable
+     backing:NSBackingStoreBuffered defer:NO];
+    window.title=@"Plum Office";
+    window.delegate=self;
+    window.releasedWhenClosed=NO;
+    window.contentMinSize=NSMakeSize(780,540);
+    window.contentView=web;
+    [window center];
+    if (!testing) {
         [window setFrameAutosaveName:@"PlumOfficeWorkspace"];
         [window makeKeyAndOrderFront:nil];
         [[NSApplication sharedApplication] activate];

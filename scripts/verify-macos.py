@@ -187,6 +187,22 @@ def load_string(command, start):
     return value
 
 
+def check_ivars(command, data, cpu):
+    # The first pointer of every Objective-C object is isa. An ivar offset
+    # below it means the cross build used an incomplete root class layout, and
+    # the app would overwrite isa as soon as it stores that ivar. Clang emits
+    # each offset as 64 bits on x86_64 and 32 bits on arm64.
+    code, width = ("Q", 8) if cpu == X64 else ("I", 4)
+    for n in range(struct.unpack_from("<I", command, 64)[0]):
+        name, _, _, size, start = struct.unpack_from("<16s16sQQI", command, 72 + 80 * n)
+        if name.rstrip(b"\0") == b"__objc_ivar":
+            require(size and size % width == 0 and start + size <= len(data), "invalid ivar table")
+            offsets = struct.unpack_from("<%d%s" % (size // width, code), data, start)
+            require(min(offsets) >= 8, "ivar overlaps the object header")
+            return True
+    return False
+
+
 def check_slice(data, cpu, subtype, gui):
     # Layouts and load commands from Apple's XNU mach-o/loader.h.
     magic, arch, sub, kind, count, size, flags, _ = struct.unpack_from("<8I", data)
@@ -196,6 +212,7 @@ def check_slice(data, cpu, subtype, gui):
     require(0 < count <= 512 and end <= len(data), "invalid load command table")
     segments, links = {}, set()
     entry = signature = deployment = loader = uuid = None
+    ivars = False
     for _ in range(count):
         require(offset + 8 <= end, "truncated load command")
         code, length = struct.unpack_from("<II", data, offset)
@@ -210,6 +227,7 @@ def check_slice(data, cpu, subtype, gui):
             require(name not in segments and length == 72 + sections * 80
                     and start + amount <= len(data) and amount <= vmsize, "invalid Mach-O segment")
             segments[name] = (address, start, start + amount, prot)
+            ivars |= check_ivars(command, data, cpu)
         elif code == 0x1B:  # LC_UUID
             require(uuid is None and length == 24 and any(command[8:]), "invalid UUID command")
             uuid = bytes(command[8:])
@@ -250,6 +268,7 @@ def check_slice(data, cpu, subtype, gui):
     require(uuid, "missing executable UUID")
     require(loader == b"/usr/lib/dyld" and b"libSystem.B.dylib" in links, "missing system loader")
     require(not gui or {b"AppKit", b"WebKit"} <= links, "missing native UI framework")
+    require(not gui or ivars, "missing Objective-C ivar table")
     require(entry and signature and {b"__TEXT", b"__LINKEDIT"} <= segments.keys(),
             "incomplete Mach-O executable")
     address, start, stop, protection = segments[b"__TEXT"]

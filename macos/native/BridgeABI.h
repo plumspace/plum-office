@@ -58,7 +58,11 @@ extern int *__error(void);
 @protocol WKScriptMessageHandler @end
 @class NSString,NSNumber,NSData,NSArray,NSDictionary,NSError,NSURL,NSMenu,NSMenuItem,NSNotification,NSCharacterSet,WKWebViewConfiguration, WKNavigation, WKFrameInfo;
 __attribute__((objc_root_class))
-@interface NSObject
+@interface NSObject {
+    // The root class owns the first pointer of every object. Without it the
+    // compiler places a subclass's first ivar at offset 0, on top of isa.
+    Class isa;
+}
 + (instancetype)alloc;
 + (instancetype)new;
 + (Class)class;

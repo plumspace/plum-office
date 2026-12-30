@@ -89,6 +89,19 @@ def command_offset(blob, start, wanted):
     raise AssertionError("missing expected command in baseline")
 
 
+def ivar_offset(blob, start):
+    offset = start + 32
+    for _ in range(struct.unpack_from("<I", blob, start + 16)[0]):
+        code, length = struct.unpack_from("<II", blob, offset)
+        if code == 0x19:
+            for n in range(struct.unpack_from("<I", blob, offset + 64)[0]):
+                section = offset + 72 + 80 * n
+                if blob[section:section + 16].rstrip(b"\0") == b"__objc_ivar":
+                    return start + struct.unpack_from("<I", blob, section + 48)[0]
+        offset += length
+    raise AssertionError("missing ivar table in baseline")
+
+
 def binary_checks(blob, gui):
     def corrupt(reason, offset, value, fmt="<I"):
         changed = bytearray(blob)
@@ -111,6 +124,8 @@ def binary_checks(blob, gui):
         signature = command_offset(blob, start, 0x1D)
         corrupt("outside link-edit", signature + 8, 0)
         corrupt("incomplete Mach-O", signature, 0)
+        if gui:
+            corrupt("ivar overlaps", ivar_offset(blob, start), 0)
 
 
 def main():
