@@ -139,5 +139,11 @@ func TestMacCandidates(t *testing.T) {
 		if !strings.Contains(strings.Join(paths[codex], "\n"), target) {
 			t.Fatal("native npm route missing")
 		}
+		// Codex moved its npm executable from codex/ to bin/. Keep both, newest first.
+		pkg := filepath.Join(home, ".npm-global", "lib", "node_modules", "@openai", "codex", "vendor", target)
+		current := slices.Index(paths[codex], filepath.Join(pkg, "bin", "codex"))
+		if older := slices.Index(paths[codex], filepath.Join(pkg, "codex", "codex")); current < 0 || older < current {
+			t.Fatal("npm executable layouts missing or out of order")
+		}
 	}
 }

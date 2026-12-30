@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"time"
 	"unicode/utf8"
 )
@@ -46,6 +47,11 @@ func nativePath(candidate string) (string, bool) {
 // variables. A CLI may use its own sign-in through the native user profile.
 func (c *Clients) environment(p provider, tmp string) []string {
 	env := []string{systemPath, "LANG=en_US.UTF-8", "HOME=" + c.home, "TMPDIR=" + tmp}
+	// Claude Code looks up its keychain item by account name. Without USER a
+	// signed-in client reports that it is signed out.
+	if u := os.Getenv("USER"); u != "" && !strings.ContainsAny(u, "=\x00\r\n") {
+		env = append(env, "USER="+u, "LOGNAME="+u)
+	}
 	switch p {
 	case claude:
 		env = append(env, "CLAUDE_CODE_SAFE_MODE=1")

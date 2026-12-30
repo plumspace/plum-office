@@ -23,7 +23,7 @@ The app keeps chats and settings in WebKit local storage and usage history in In
 - 앱은 지정된 위치에서 배포자 서명이 확인된 네이티브 실행 파일만 사용합니다. 임의의 `PATH`나 실행 스크립트는 건너뜁니다. Antigravity는 `agy models`에 지원되는 Gemini 모델의 `low`, `medium`, `high` 세 단계가 모두 있어야 연결됩니다.
 - The app requires a verified publisher signature on a native executable in a known location. It skips custom `PATH` entries and launcher scripts. For Antigravity, `agy models` must list `low`, `medium` and `high` for a supported Gemini model.
 - 공통 경로 / Shared locations · `~/.local/bin/`, `/opt/homebrew/bin/`, `/usr/local/bin/`
-- Codex 추가 경로 / Additional Codex locations · `~/.codex/bin/codex`, `/Applications/Codex.app/Contents/Resources/codex`, `~/Applications/Codex.app/Contents/Resources/codex`. 일부 npm 설치도 감지합니다. See `macos/clients/paths.go` for supported npm layouts.
+- Codex 추가 경로 / Additional Codex locations · `~/.codex/bin/codex`, `/Applications/Codex.app/Contents/Resources/codex`, `~/Applications/Codex.app/Contents/Resources/codex`. npm 설치는 `vendor/<target>/bin/codex`와 이전 경로인 `vendor/<target>/codex/codex`를 확인합니다. See `macos/clients/paths.go` for supported npm layouts.
 - Codex 기기 사용량 / Local Codex usage · `~/.codex/sessions/`, `~/.codex/archived_sessions/`. Codex 연결 시 다른 앱에서 실행한 기록도 집계될 수 있습니다. When Codex is enabled, totals can include runs from other apps.
 - [WebKit](https://github.com/WebKit/WebKit/blob/main/Source/WebKit/UIProcess/WebsiteData/Cocoa/WebsiteDataStoreCocoa.mm#L532-L546) · `~/Library/WebKit/org.plumoffice.desktop/WebsiteData/`. 실제 위치는 시스템에 따라 달라질 수 있습니다. The location can vary by system.
 

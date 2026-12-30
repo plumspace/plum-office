@@ -185,9 +185,17 @@ func TestInputAndRouteLimits(t *testing.T) {
 			}
 		}
 	}
-	env := c.environment(codex, "private-tmp")
-	if !slices.Equal(env, []string{"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "LANG=en_US.UTF-8", "HOME=" + c.home, "TMPDIR=private-tmp"}) {
-		t.Fatal("unexpected child environment")
+	base := []string{"PATH=/usr/bin:/bin:/usr/sbin:/sbin", "LANG=en_US.UTF-8", "HOME=" + c.home, "TMPDIR=private-tmp"}
+	for user, want := range map[string][]string{
+		"":             base,
+		"plum-tester":  append(slices.Clone(base), "USER=plum-tester", "LOGNAME=plum-tester"),
+		"a\nPATH=/tmp": base,
+		"a=b":          base,
+	} {
+		t.Setenv("USER", user)
+		if env := c.environment(codex, "private-tmp"); !slices.Equal(env, want) {
+			t.Fatal("unexpected child environment", env)
+		}
 	}
 }
 

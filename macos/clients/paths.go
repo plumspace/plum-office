@@ -51,10 +51,13 @@ func macPaths(home, arch string) [providerCount][]string {
 	}
 	for _, prefix := range []string{"/opt/homebrew", "/usr/local", join(home, ".npm-global"), join(home, ".local")} {
 		pkg := join(prefix, "lib", "node_modules", "@openai", "codex")
-		vendor := join("vendor", target, "codex", "codex")
-		paths[codex] = append(paths[codex],
-			join(pkg, "node_modules", "@openai", "codex-darwin-"+npmArch, vendor),
-			join(pkg, vendor))
+		// Recent npm releases keep the native executable in bin/.
+		for _, folder := range []string{"bin", "codex"} {
+			vendor := join("vendor", target, folder, "codex")
+			paths[codex] = append(paths[codex],
+				join(pkg, "node_modules", "@openai", "codex-darwin-"+npmArch, vendor),
+				join(pkg, vendor))
+		}
 	}
 	return paths
 }

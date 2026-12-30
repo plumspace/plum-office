@@ -8,6 +8,8 @@
 - Mac 앱에서 시작 직후 종료되는 문제가 보고돼 배포를 중단했습니다. [Windows x64 시험판과 소스 ZIP](https://plumspace.github.io/plum-office/#download)은 이전과 동일합니다.
 - The original RC4 source ZIP and tag are unchanged. The browser app supports manual handoff. Automatic execution requires a desktop build and a compatible client.
 - The English and Korean guides link to [the website](https://plumspace.github.io/plum-office/en/) and [the 27-second tour](https://plumspace.github.io/plum-office/tour/en/), with selectable scenes and text descriptions.
+- The Mac helper now finds Codex in its current npm layout. It also passes the macOS account name to CLIs, so a signed-in Claude Code no longer appears signed out.
+- Mac 도우미가 최근 npm 방식으로 설치한 Codex를 찾습니다. CLI에 macOS 계정 이름도 전달해, 로그인한 Claude Code가 로그아웃 상태로 보이던 문제를 고쳤습니다.
 
 ### Website and office plan
 
