@@ -82,6 +82,7 @@ docs/images/skills-detail-en.png
 docs/images/skills-detail-ko.png
 docs/images/skills-en.png
 docs/images/skills-ko.png
+docs/local-tools.md
 docs/macos.md
 docs/measurements.csv
 docs/measurements.json
@@ -127,12 +128,17 @@ interaction.test.cjs
 journey.test.cjs
 kit.js
 limit.test.cjs
+local-tools.css
+local-tools.js
+local-tools.test.cjs
 mac-interface.test.cjs
 macos/Start-Here.txt
 macos/clients/accounts.go
 macos/clients/arguments.go
 macos/clients/clients.go
 macos/clients/clients_test.go
+macos/clients/document.go
+macos/clients/document_test.go
 macos/clients/fixture_test.go
 macos/clients/paths.go
 macos/clients/platform_darwin.go
@@ -142,6 +148,8 @@ macos/clients/platform_windows.go
 macos/clients/process.go
 macos/clients/protocol.go
 macos/clients/protocol_test.go
+macos/clients/tools.go
+macos/clients/tools_test.go
 macos/clients/usage.go
 macos/go.mod
 macos/main.go
@@ -153,6 +161,7 @@ macos/meter/meter_test.go
 macos/meter/records.go
 macos/native/App.m
 macos/native/BridgeABI.h
+macos/tools.go
 macos/usage.go
 office-plan.js
 office.css

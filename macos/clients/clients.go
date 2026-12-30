@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -60,6 +61,7 @@ type Clients struct {
 	home       string
 	candidates [providerCount][]string
 	verify     func(context.Context, provider, string) bool
+	Tools      *Tools
 
 	mu     sync.Mutex
 	links  [providerCount]connection
@@ -71,8 +73,12 @@ type Clients struct {
 func New() *Clients {
 	c := &Clients{}
 	platformSetup(c)
+	c.Tools = LoadTools(filepath.Join(c.home, "Library", "Application Support", "Plum Office", "local-tools.json"))
 	return c
 }
+
+// LocalTools is nil in the default text-only mode.
+func (c *Clients) LocalTools() *Tools { return c.Tools }
 
 func (c *Clients) get(p provider) connection {
 	c.mu.Lock()
@@ -269,7 +275,7 @@ func (c *Clients) Run(parent context.Context, lang, team, prompt, model, effort 
 	if !slices.Contains(link.models, model) {
 		return fail("This model is unavailable on the current Antigravity account. Check AI connections.", "현재 Antigravity 계정에서 이 모델을 사용할 수 없어요. AI 연결에서 다시 확인해 주세요.")
 	}
-	ctx, cancel := context.WithTimeout(parent, 10*time.Minute)
+	ctx, cancel := context.WithTimeout(parent, c.stepLimit(team))
 	defer cancel()
 	notify := func(en, ko string) {
 		if progress != nil && ctx.Err() == nil && link.grant.Err() == nil {
@@ -278,11 +284,18 @@ func (c *Clients) Run(parent context.Context, lang, team, prompt, model, effort 
 	}
 	task := message(lang, "Work step: "+team+".", "작업 단계는 "+team+"입니다.") + "\n\n" + prompt + "\n"
 	args, agent := arguments(p, lang, model, effort)
+	desk, config := c.desk(team), ""
+	if desk != "" {
+		args, agent = toolArguments(p, lang, model, effort, desk, c.Tools)
+		if p == antigravity {
+			config = c.Tools.config(desk, "timeoutSeconds")
+		}
+	}
 	var answer string
 	var stats any
-	err := c.invoke(ctx, p, link, args, agent, func(stream *pipes) error {
+	err := c.invokeWith(ctx, p, link, args, agent, config, desk != "", func(stream *pipes) error {
 		var parseErr error
-		answer, stats, parseErr = exchange(stream, p, model, effort, task, notify)
+		answer, stats, parseErr = exchange(stream, p, model, effort, task, desk != "", desk != "" && c.Tools.web(desk), notify)
 		return parseErr
 	})
 	switch {
@@ -297,6 +310,9 @@ func (c *Clients) Run(parent context.Context, lang, team, prompt, model, effort 
 	case err != nil:
 		return fail(label+" could not finish the response. Check the CLI version, sign-in, model access and usage limits.",
 			label+"에서 답변을 완료하지 못했습니다. CLI 업데이트와 로그인 상태, 모델 권한과 사용 한도를 확인해 주세요.")
+	}
+	if desk != "" {
+		answer = c.Tools.document(answer)
 	}
 	return answer, stats, nil
 }

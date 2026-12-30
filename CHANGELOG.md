@@ -15,6 +15,11 @@
 - The bilingual tour captures full windows and close-ups separately, keeps the selected framing when enlarged and shows the full SEO label. Fixed repeat visits to help sections and the nested-site error page.
 - Publishers can build a separate source and browser-only site with `scripts/package-site.ps1 -SourceOnly`. Its sole ZIP is the reviewed source archive. The usage study now distinguishes the RC1 run from the offline RC4 replay.
 
+### Optional local tools on Mac
+
+- Mac developers can connect one [local tool server](docs/local-tools.md) to team steps. Without its setup file the app stays text-only. Web, browser, file and command access start off for every team. The Windows app is unchanged.
+- Mac 개발용 빌드에서 [로컬 도구 서버](docs/local-tools.md) 하나를 팀 작업에 연결할 수 있습니다. 설정 파일이 없으면 지금처럼 텍스트로만 답합니다. 인터넷, 브라우저, 파일 쓰기와 명령 실행은 모든 팀에서 꺼진 상태로 시작합니다. Windows 앱은 그대로입니다.
+
 ### Bring the skills you already use
 
 - Paste a `skills add` command, GitHub URL or skills.sh link, or choose a local folder or SKILL.md. Global search opens the importer without contacting GitHub. Inspect the entry, companion files and text to be sent. A package installs only in this profile and no scripts run.

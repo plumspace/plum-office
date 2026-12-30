@@ -120,7 +120,11 @@ const Connections = (() => {
         L('AI 연결 설정 열기', 'Open AI connections')
       ) +
       '<span class="desktop">' +
-      (summary ? L('텍스트 전용', 'Text only') : L('직접 전달 모드', 'Manual mode')) +
+      (summary
+        ? window.LocalTools?.on
+          ? L('로컬 도구 사용', 'Local tools on')
+          : L('텍스트 전용', 'Text only')
+        : L('직접 전달 모드', 'Manual mode')) +
       '</span>'
     );
   }

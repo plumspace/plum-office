@@ -618,6 +618,10 @@ function act(key) {
     if (r?.flowId) UsagePanel.openTurn(r.flowId);
     return;
   }
+  if (k === 'localTools') {
+    LocalTools.open();
+    return;
+  }
   if (k === 'building') {
     FloorView.open();
     return;

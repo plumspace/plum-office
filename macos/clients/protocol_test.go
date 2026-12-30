@@ -32,7 +32,7 @@ func TestNoPromptBeforeStrictInit(t *testing.T) {
 			ctx, cancel := context.WithCancel(t.Context())
 			defer cancel()
 			s := &pipes{ctx: ctx, cancel: cancel, input: in, output: bufio.NewReader(strings.NewReader(first + "\n"))}
-			_, _, err := exchange(s, antigravity, "agy-gemini-helium", "low", "private_request", func(string, string) { t.Error("unexpected progress") })
+			_, _, err := exchange(s, antigravity, "agy-gemini-helium", "low", "private_request", false, false, func(string, string) { t.Error("unexpected progress") })
 			if !errors.Is(err, errProtocol) || in.Len() != 0 {
 				t.Fatal("prompt released before a valid init")
 			}

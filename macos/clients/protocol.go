@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -87,9 +88,13 @@ type response struct {
 	text              string
 	usage             any
 	notify            func(string, string)
+	tools, web        bool
 }
 
-func exchange(stream *pipes, p provider, model, effort, task string, notify func(string, string)) (string, any, error) {
+// Built-in Antigravity tools denied by the settings in toolArguments.
+var blockedByRule = []string{"view_file", "list_dir", "grep_search", "find_by_name", "write_to_file", "replace_file_content", "multi_replace_file_content", "sed_file", "run_command", "read_url_content", "open_browser_url", "list_permissions", "ask_permission"}
+
+func exchange(stream *pipes, p provider, model, effort, task string, tools, web bool, notify func(string, string)) (string, any, error) {
 	if p == antigravity {
 		// No content is sent until the child confirms its effective settings.
 		first, err := stream.readLine()
@@ -99,7 +104,7 @@ func exchange(stream *pipes, p provider, model, effort, task string, notify func
 		hello, err := decode(first, 48)
 		init := child(hello, "init")
 		if err != nil || hello["event"] != "init" || init["agent"] != "plum-text" ||
-			init["model"] != googleModel(model, effort) || init["permission_mode"] != "strict" {
+			init["model"] != googleModel(model, effort) || init["permission_mode"] != map[bool]string{true: "request-review", false: "strict"}[tools] {
 			return "", nil, errProtocol
 		}
 		notify("Connected to Antigravity.", "Antigravity에 연결했습니다.")
@@ -119,7 +124,7 @@ func exchange(stream *pipes, p provider, model, effort, task string, notify func
 		}
 		sent <- err
 	}()
-	text, usage, err := readReply(stream, p, notify)
+	text, usage, err := readReply(stream, p, tools, web, notify)
 	if err != nil {
 		stream.cancel()
 	}
@@ -129,8 +134,8 @@ func exchange(stream *pipes, p provider, model, effort, task string, notify func
 	return text, usage, err
 }
 
-func readReply(stream *pipes, p provider, notify func(string, string)) (string, any, error) {
-	state := response{notify: notify}
+func readReply(stream *pipes, p provider, tools, web bool, notify func(string, string)) (string, any, error) {
+	state := response{notify: notify, tools: tools, web: web}
 	for {
 		line, err := stream.readLine()
 		if errors.Is(err, io.EOF) {
@@ -210,6 +215,27 @@ func (r *response) codex(e object) error {
 			}
 			return errProtocol
 		case "reasoning", "todo_list": // Intermediate data never reaches the UI.
+		case "tool_call":
+			// Codex calls MCP tools from exec, a JavaScript cell with no file or
+			// network access of its own.
+			if tool := str(item, "tool"); !r.tools || (tool != "exec" && tool != "wait") {
+				return errTools
+			}
+		case "web_search":
+			if !r.web {
+				return errTools
+			}
+			if kind == "item.started" {
+				r.notify("Searching the web.", "웹을 검색하고 있습니다.")
+			}
+		case "mcp_tool_call":
+			if !r.tools || str(item, "server") != "office" {
+				return errTools
+			}
+			if kind == "item.started" {
+				label := toolLabel(str(item, "tool"), child(item, "arguments"))
+				r.notify("Using a tool: "+label, "도구 사용 중: "+label)
+			}
 		default:
 			return errTools
 		}
@@ -234,6 +260,16 @@ func (r *response) claude(e object) error {
 			part, _ := v.(object)
 			switch str(part, "type") {
 			case "text", "thinking", "redacted_thinking":
+			case "tool_use":
+				if r.web && str(part, "name") == "WebSearch" {
+					r.notify("Searching the web.", "웹을 검색하고 있습니다.")
+					continue
+				}
+				if !r.tools || !strings.HasPrefix(str(part, "name"), "mcp__office__") {
+					return errTools
+				}
+				label := toolLabel(strings.TrimPrefix(str(part, "name"), "mcp__office__"), child(part, "input"))
+				r.notify("Using a tool: "+label, "도구 사용 중: "+label)
 			default:
 				return errTools
 			}
@@ -252,7 +288,9 @@ func (r *response) claude(e object) error {
 		r.usage = claudeUsage(e)
 		r.complete = true
 	case "tool_progress", "tool_use_summary", "user":
-		return errTools
+		if !r.tools {
+			return errTools
+		}
 	case "rate_limit_event", "auth_status": // Suppress account and quota messages.
 	default:
 		return errProtocol
@@ -267,8 +305,35 @@ func (r *response) google(e object) error {
 		if step == nil {
 			return errProtocol
 		}
-		if step["step_type"] == "tool" || has(step, "tool_info") || has(step, "tool_name") || has(step, "subagent_info") {
+		if has(step, "subagent_info") {
 			return errTools
+		}
+		if step["step_type"] == "tool" || has(step, "tool_info") || has(step, "tool_name") {
+			info := child(step, "tool_info")
+			name, input := str(step, "tool_name"), child(info, "parameters")
+			office := strings.HasPrefix(name, "mcp_office_") || (name == "call_mcp_tool" && str(input, "ServerName") == "office") || (name == "call_mcp_tool" && info == nil)
+			if r.tools && !office {
+				if r.web && name == "search_web" {
+					if step["state"] == "ACTIVE" {
+						r.notify("Searching the web.", "웹을 검색하고 있습니다.")
+					}
+					return nil
+				}
+				// A denied built-in must end in a refusal. Stop if one ever ran.
+				if slices.Contains(blockedByRule, name) && step["state"] != "DONE" {
+					return nil
+				}
+			}
+			if !r.tools || !office {
+				return errTools
+			}
+			if args := child(input, "Arguments"); args != nil {
+				input = args
+			}
+			if step["state"] == "ACTIVE" {
+				label := toolLabel(strings.TrimPrefix(name, "mcp_office_"), input)
+				r.notify("Using a tool: "+label, "도구 사용 중: "+label)
+			}
 		}
 	case "result":
 		result := child(e, "result")

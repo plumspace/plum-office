@@ -5,10 +5,14 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"plumoffice/clients"
 )
 
 type fake struct {
@@ -209,5 +213,58 @@ func TestConnectedUsage(t *testing.T) {
 	report := next("usageSources")
 	if f.accounts.Load() != 1 || report["codex"].(message)["status"] != "local" || report["chatgpt"].(message)["status"] != "ready" || report["antigravity"].(message)["status"] != "unavailable" {
 		t.Fatal(report)
+	}
+}
+
+type toolFake struct {
+	*fake
+	setup *clients.Tools
+}
+
+func (f toolFake) LocalTools() *clients.Tools { return f.setup }
+
+func TestLocalToolsPanel(t *testing.T) {
+	events := make(chan message, 8)
+	open := func(f service) *bridge {
+		b := newBridge(f, func(context.Context, int64) any { return nil }, func(m message) { events <- m })
+		t.Cleanup(b.close)
+		return b
+	}
+	plain := open(&fake{unblock: make(chan struct{})})
+	plain.receive([]byte(`{"op":"ping"}`))
+	if _, on := (<-events)["tools"]; on {
+		t.Fatal("text-only host reported tools")
+	}
+	plain.receive([]byte(`{"op":"setTools","id":"a","desk":"design","name":"run","on":true}`))
+	if m := <-events; m["ready"] != false {
+		t.Fatal(m)
+	}
+
+	dir := t.TempDir()
+	setup := &clients.Tools{Work: dir, Catalog: filepath.Join(dir, "catalog.json"), Log: filepath.Join(dir, "log.jsonl"), Permissions: filepath.Join(dir, "permissions.json")}
+	_ = os.WriteFile(setup.Catalog, []byte(`[{"name":"poster","teams":["design"]}]`), 0600)
+	_ = os.WriteFile(setup.Log, []byte(strings.Repeat("{\"team\":\"design\",\"tool\":\"x\"}\n", 9000)+"broken"), 0600)
+	b := open(toolFake{&fake{unblock: make(chan struct{})}, setup})
+	b.receive([]byte(`{"op":"ping"}`))
+	if m := <-events; m["tools"] != true {
+		t.Fatal(m)
+	}
+	b.receive([]byte(`{"op":"setTools","id":"b","desk":"design","name":"write","on":true}`))
+	m := <-events
+	if m["failed"] != nil || !m["perms"].(map[string]map[string]bool)["design"]["write"] || len(m["tools"].([]map[string]any)) != 1 || len(m["recent"].([]map[string]any)) != 6 {
+		t.Fatal(m)
+	}
+	for _, bad := range []string{
+		`{"op":"setTools","id":"c","desk":"design","name":"sudo","on":true}`,
+		`{"op":"setTools","id":"d","desk":"design","name":"run","on":"yes"}`,
+		`{"op":"setTools","id":"e","desk":"design","name":"run","on":true,"command":"/bin/sh"}`,
+	} {
+		b.receive([]byte(bad))
+		if m := <-events; m["failed"] != true {
+			t.Fatal(m)
+		}
+	}
+	if len(setup.Allowed()["design"]) != 1 {
+		t.Fatal("rejected switch was stored")
 	}
 }

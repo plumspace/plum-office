@@ -341,7 +341,7 @@ static NSMenu *section(NSMenu *bar,NSString *name) {
             @"exportBackup":@"json",@"exportWorkflow":@"json"};
         if (formats[op]) { [self save:m ext:formats[op]]; return; }
         if ([op isEqual:@"providerAction"]) { [self guide:m]; return; }
-        if (![@[@"start",@"cancel",@"providers",@"enableProviders",@"usageSources"] containsObject:op]) return;
+        if (![@[@"start",@"cancel",@"providers",@"enableProviders",@"usageSources",@"tools",@"setTools"] containsObject:op]) return;
     }
     NSData *raw=[NSJSONSerialization dataWithJSONObject:m options:0 error:NULL];
     if (!raw || raw.length>320000) {

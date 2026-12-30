@@ -1,0 +1,148 @@
+#local-tools {
+  width: min(840px, 94vw);
+  height: min(640px, 88dvh);
+  padding: 0;
+  overflow: hidden;
+}
+#local-tools[open] {
+  display: flex;
+  flex-direction: column;
+}
+#local-tools header {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--pl-line);
+}
+#local-tools h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+}
+#local-tools h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+#local-tools button {
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--pl-soft);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#local-tools button:hover {
+  background: var(--pl-lift);
+  color: var(--pl-ink);
+}
+#local-tools :focus-visible {
+  outline: 2px solid var(--pl-blue);
+  outline-offset: -2px;
+}
+.lt-note {
+  margin: 0;
+  padding: 18px 20px;
+}
+.lt-body {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: 150px 1fr;
+}
+.lt-body nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  overflow: auto;
+  border-right: 1px solid var(--pl-line);
+}
+#local-tools nav button {
+  white-space: nowrap;
+}
+#local-tools nav button[aria-pressed='true'] {
+  background: var(--pl-focus);
+  color: var(--pl-ink);
+  font-weight: 600;
+}
+.lt-main {
+  padding: 18px 22px 24px;
+  overflow: auto;
+}
+.lt-main section + section {
+  margin-top: 24px;
+}
+.lt-main label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--pl-line);
+  cursor: pointer;
+}
+.lt-main small {
+  display: block;
+  color: var(--pl-soft);
+  font-size: 13px;
+}
+.lt-main input[type='search'] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--pl-line);
+  border-radius: 8px;
+  background: var(--pl-well);
+  color: inherit;
+  font: inherit;
+}
+.lt-list,
+.lt-recent {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lt-list li,
+.lt-recent li {
+  display: grid;
+  gap: 2px 14px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--pl-line);
+  grid-template-columns: 170px 1fr;
+}
+.lt-list span,
+.lt-recent span {
+  color: var(--pl-soft);
+  overflow-wrap: anywhere;
+}
+#local-tools .lt-none {
+  display: block;
+  color: var(--pl-soft);
+}
+@media (max-width: 640px) {
+  .lt-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .lt-body nav {
+    flex-direction: row;
+    border-right: 0;
+    border-bottom: 1px solid var(--pl-line);
+  }
+  .lt-list li,
+  .lt-recent li {
+    grid-template-columns: 1fr;
+  }
+}
+/* The centered search field leaves no room for one more label here. */
+@media (min-width: 641px) and (max-width: 1440px) {
+  #bar [data-do='localTools'] span {
+    display: none;
+  }
+}
+@media (min-width: 1241px) and (max-width: 1300px) {
+  #bar:has([data-do='localTools']) .searchbar {
+    max-width: 340px;
+  }
+}

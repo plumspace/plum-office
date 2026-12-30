@@ -25,7 +25,8 @@
       waiting = new Set();
     let available = [],
       capacity = 0,
-      pingTimer;
+      pingTimer,
+      longSteps = false;
 
     function freeSlots() {
       let free = capacity;
@@ -47,6 +48,7 @@
 
     function ready(data) {
       clearTimeout(pingTimer);
+      longSteps = data?.tools === true;
       available =
         data?.available === true && Array.isArray(data.models)
           ? Object.keys(models).filter((k) => data.models.includes(models[k]))
@@ -159,7 +161,9 @@
           report(result.status, usage);
           resolve(result);
         }
-        // The native host has a ten-minute timeout. Handle a lost reply as well.
+        // The native host stops a step after ten minutes, or twenty with local
+        // tools. Handle a lost reply as well.
+        const limit = longSteps ? 1220000 : 620000;
         const timer = setTimeout(() => {
           finish(
             error(
@@ -172,7 +176,7 @@
           try {
             bridge.postMessage({ op: 'cancel', id });
           } catch {}
-        }, 620000);
+        }, limit);
         pending.set(id, { run, finish, progress });
         report('running');
         if (run.canceled) return;

@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io"
 	"os"
 	"regexp"
@@ -81,6 +82,9 @@ func (b *bridge) ready(id string) {
 	}
 	m := message{"type": "ready", "models": models, "efforts": clients.Efforts(), "parallel": parallel,
 		"available": len(models) > 0, "usageSources": true, "providers": true, "antigravity": true}
+	if b.localTools() != nil {
+		m["tools"] = true
+	}
 	if id != "" {
 		m["id"] = id
 		m["enabled"] = true
@@ -158,6 +162,8 @@ func (b *bridge) receive(raw []byte) {
 		b.backend.Enable(a, c, g)
 		b.expire()
 		b.ready(id)
+	case "tools", "setTools":
+		b.tools(id, op, m)
 	case "usageSources":
 		if len(m) == 2 {
 			b.watch(id)
@@ -206,7 +212,11 @@ func (b *bridge) start(id string, m message) {
 		return
 	}
 	lang := b.lang
-	ctx, cancel := context.WithTimeout(b.ctx, stepLimit)
+	limit := stepLimit
+	if b.localTools() != nil {
+		limit = 2 * stepLimit
+	}
+	ctx, cancel := context.WithTimeout(b.ctx, limit)
 	b.active[id] = cancel
 	b.send(message{"type": "started", "id": id})
 	b.workers.Go(func() {
@@ -228,7 +238,8 @@ func (b *bridge) start(id string, m message) {
 		case ctx.Err() == context.Canceled:
 			b.send(message{"type": "canceled", "id": id})
 		case ctx.Err() == context.DeadlineExceeded:
-			b.fail(id, "This step stopped after 10 minutes.", "10분이 지나 이번 작업을 중단했습니다.")
+			minutes := int(limit.Minutes())
+			b.fail(id, fmt.Sprintf("This step stopped after %d minutes.", minutes), fmt.Sprintf("%d분이 지나 이번 작업을 중단했습니다.", minutes))
 		case err != nil:
 			b.send(message{"type": "error", "id": id, "message": err.Error()}) // clients returns only public, localized messages.
 		default:

@@ -106,6 +106,10 @@ func (s *pipes) readLine() ([]byte, error) {
 }
 
 func (c *Clients) invoke(parent context.Context, p provider, link connection, args []string, agent string, communicate func(*pipes) error) error {
+	return c.invokeWith(parent, p, link, args, agent, "", false, communicate)
+}
+
+func (c *Clients) invokeWith(parent context.Context, p provider, link connection, args []string, agent, config string, tools bool, communicate func(*pipes) error) error {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 	if link.grant != nil {
@@ -136,10 +140,23 @@ func (c *Clients) invoke(parent context.Context, p provider, link connection, ar
 			return err
 		}
 		defer clean()
+		if config != "" {
+			extra := filepath.Join(dir, ".agents", "mcp_config.json")
+			if os.WriteFile(extra, []byte(config), 0600) != nil {
+				return errProtocol
+			}
+			defer os.Remove(extra)
+		}
 	}
 
 	cmd := exec.CommandContext(ctx, path, args...)
 	cmd.Dir, cmd.Env = dir, c.environment(p, dir)
+	if tools && p == claude {
+		// Safe mode would also disable the configured tool server. The
+		// arguments turn off every other source one by one instead.
+		cmd.Env = append(slices.DeleteFunc(cmd.Env, func(e string) bool { return e == "CLAUDE_CODE_SAFE_MODE=1" }),
+			"CLAUDE_CODE_DISABLE_AUTO_MEMORY=1", "CLAUDE_CODE_DISABLE_CLAUDE_MDS=1", "MCP_TOOL_TIMEOUT=600000", "MCP_TIMEOUT=30000")
+	}
 	cmd.WaitDelay = time.Second
 	isolate(cmd)
 	var stream *pipes
